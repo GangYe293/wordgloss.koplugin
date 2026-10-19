@@ -153,7 +153,7 @@ Top level has nine entries; every option lives inside one of them:
 | **Gloss settings** | Everything about the gloss text. |
 | **Underline settings** | Everything about the line under the word. |
 | **Translate settings** | **Gloss source** (`Local first` / `Local only` / `Online only`), then translate current chapter / `Translate whole book (incremental)` / `Re-translate whole book (overwrite)` — **incremental only fills in words that were never glossed, overwrite re-translates the ones that already are** (under `Local first` that replaces online translations with the dictionary's shorter wording), plus the "auto-translate while reading" toggle (needs network; off by default). **Show progress** and **Stop translation** only appear **while a background job is running** — they take no space otherwise; once you dismiss the progress window while a whole-book translation runs, this is where you find the bar again or call the job off. |
-| **Online translation settings** | Pick the online translation engine (Edge / Google / GLM / SiliconFlow / DeepL / DeepSeek / generic OpenAI) and each engine's key / URL / model. Shared by word glossing and inline word translation. |
+| **Online translation settings** | Pick the online translation engine (Edge / Google / GLM / SiliconFlow / DeepL / DeepSeek / generic OpenAI) and each engine's key / URL / model. Shared by word glossing and inline word translation. The last entry, **Test configuration**, sends two real requests with the current engine — one word-gloss batch and one sentence — and prints a report with timings, the translated text and the failure reason. The gloss batch is reconciled word by word (`3/3`, and which word is missing) because that path aligns a JSON array by position: a short array never errors, it just leaves holes on screen. The two paths are judged separately, so the report tells you whether glosses will be missing or inline translation is broken; invalid key / rate limit / quota / network / non-JSON replies each come with the setting to fix. |
 | **Inline word translation** | Switch (on by default): takes over KOReader's native "select text → Translate" and routes it through the plugin's engines. Yields automatically if the AI-translator plugin is present, to avoid double-patching. |
 | **Clear gloss data** | Maintenance: `Clear this book's gloss data` (the book's glosses disappear until you translate again; the shared gloss cache is kept for other books) / `Clear all gloss data` (deletes every translated gloss, all books) / **`Backfill part of speech from the local dictionary`** (offline). |
 | **About** | The **version / author / Xiaohongshu ID** rows look like ordinary menu entries but each does something when tapped: version shows what that release changed, author shows the project URL, Xiaohongshu ID tells you where to leave the author a note. Then `Check for updates` (below), `Reinstall offline dictionary` (below), and the daily auto-check toggle. |
@@ -364,6 +364,14 @@ node runlua.js <tests/wordgloss> <tests/wordgloss>/dump_menu.lua
 `make_stubs.py`); the test scripts add them to `package.path` themselves.
 
 ## Changelog
+
+- **1.8.15** — **new "Test configuration" under *Online translation settings*.** Fires two
+  real requests with the current engine (one gloss batch, one sentence) and reports timings,
+  a word-by-word reconciliation and the failure reason, then judges the two paths separately.
+  The gloss path aligns a JSON array by position, so a short array never raises an error — it
+  just leaves holes on screen; that is why the report counts the words instead of trusting
+  HTTP 200. Sits next to **Free** / **Paid** so key-less engines (Edge, Google) can be tested
+  too.
 
 - **1.8.11** — **The first three rows of `About` now do something when tapped.** ① Version /
   author / Xiaohongshu ID used to be plain text rows: tapping did nothing, and KOReader

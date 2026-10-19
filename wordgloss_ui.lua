@@ -1174,8 +1174,35 @@ function UI.network_menu(plugin)
             },
             group(_("免费"), AI.free_engines()),
             group(_("收费"), AI.paid_engines()),
+            {
+                text = _("测试配置"),
+                help_text = _("用当前选中的引擎真发两次请求：一次单词释义、一次整句翻译，"
+                    .. "检查密钥、地址、模型是否配对。"),
+                separator = true,
+                callback = function()
+                    UI.run_config_test(plugin)
+                end,
+            },
         },
     }
+end
+
+--[[--
+「测试配置」：拿当前引擎真跑一遍，把结果摊成一份报告。
+
+放 Trapper 子进程里：网络慢的时候界面不冻，Trapper 自带转圈提示。
+整段包 pcall——测试本身崩了也得给用户一句话，不能点了没反应。
+]]
+function UI.run_config_test(plugin)
+    local SelfTest = require("wordgloss_selftest")
+    Trapper:wrap(function()
+        local ok, report = pcall(SelfTest.build_report, plugin)
+        if not ok then
+            report = T(_("测试过程中出错：%1\n\n多半是引擎配置或网络异常，可先切回免费的 Edge 试试。"),
+                tostring(report))
+        end
+        UI.show_text(_("配置测试结果"), report)
+    end)
 end
 
 ------------------------------------------------------------------------
