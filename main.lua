@@ -36,7 +36,7 @@ local wordgloss = WidgetContainer:extend{
 }
 
 -- 与 _meta.lua 里的 version 保持一致：菜单「关于」显示它，更新器拿它比大小。
-wordgloss.VERSION = "1.8.15"
+wordgloss.VERSION = "1.8.16"
 
 local SETTING_PREFIX = "wordgloss_"
 local AUTO_PREFETCH_COOLDOWN = 30   -- 自动预取的两次尝试之间至少间隔多少秒
@@ -95,7 +95,6 @@ function wordgloss:init()
         -- 上一次更新留下的备份，现在可以删了：能跑到 init 末尾说明新版本
         -- 加载成功；这一行绝不能提前，否则新版本一崩就没得回滚。
         self.updater:cleanup_backup()
-        self:schedule_auto_update_check()
     end)
     if not ok then
         self._init_error = tostring(err)
@@ -961,20 +960,8 @@ end
 -- 更新
 ------------------------------------------------------------------------
 
---[[--
-每天第一次打开时静默问一次 GitHub（默认关）。
-
-只提醒、不自动下载：阅读中突然弹个下载窗很打断人。查到新版就显示一条提示，
-装不装由用户到「关于 → 检查更新」里点。
-]]
-function wordgloss:schedule_auto_update_check()
-    if not self.updater then return end
-    if not self.updater:should_auto_check() then return end
-    UIManager:scheduleIn(10, function()
-        if not self.updater then return end
-        UI.check_update(self, true)
-    end)
-end
+-- 更新一律手动：只在「关于 → 检查更新」里联网。v1.8.16 去掉了「每天自动检查
+-- 一次」的菜单与这里的定时调度，阅读中不会再自己发请求。
 
 ------------------------------------------------------------------------
 -- 维护

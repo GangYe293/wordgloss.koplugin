@@ -1264,12 +1264,6 @@ function UI.update_progress()
 end
 
 --[[--
-「关于」：版本、作者、检查更新。
-
-更新是联网动作，默认不自动跑；勾上「每天检查一次」后才会在打开书时静默问
-一次 GitHub，有新版本也只是提示，装不装由用户点。
-]]
---[[--
 当前版本的更新内容（内置，不联网）。没有内置条目时给 GitHub 的地址兜底。
 ]]
 function UI.show_version_notes(plugin)
@@ -1287,6 +1281,8 @@ end
 
 注意：只有 text 而没有 callback 的菜单项，KOReader 会当成可勾选项，用户能把
 三个一起勾上 —— 所以这三行必须有 callback。
+
+更新一律手动：只有点「检查更新」才联网（v1.8.16 起去掉了「每天自动检查一次」）。
 ]]
 function UI.about_menu(plugin)
     local updater = plugin.updater
@@ -1328,23 +1324,6 @@ function UI.about_menu(plugin)
                 return _("重装离线词典")
             end,
             callback = function() UI.reinstall_data(plugin) end,
-        },
-        {
-            text = _("每天自动检查一次"),
-            checked_func = function()
-                return updater ~= nil and updater:get_auto_check() == true
-            end,
-            callback = function()
-                if not updater then
-                    UI.showInfo(_("更新组件未就绪，重启 KOReader 后再试"), 3)
-                    return
-                end
-                local enabled = updater:get_auto_check() ~= true
-                updater:set_auto_check(enabled)
-                UI.showInfo(enabled
-                    and _("已开启：每天第一次打开书时检查一次更新")
-                    or _("已关闭：只在手动点「检查更新」时联网"), 3)
-            end,
         },
     }
     return {

@@ -156,7 +156,7 @@ Top level has nine entries; every option lives inside one of them:
 | **Online translation settings** | Pick the online translation engine (Edge / Google / GLM / SiliconFlow / DeepL / DeepSeek / generic OpenAI) and each engine's key / URL / model. Shared by word glossing and inline word translation. The last entry, **Test configuration**, sends two real requests with the current engine — one word-gloss batch and one sentence — and prints a report with timings, the translated text and the failure reason. The gloss batch is reconciled word by word (`3/3`, and which word is missing) because that path aligns a JSON array by position: a short array never errors, it just leaves holes on screen. The two paths are judged separately, so the report tells you whether glosses will be missing or inline translation is broken; invalid key / rate limit / quota / network / non-JSON replies each come with the setting to fix. |
 | **Inline word translation** | Switch (on by default): takes over KOReader's native "select text → Translate" and routes it through the plugin's engines. Yields automatically if the AI-translator plugin is present, to avoid double-patching. |
 | **Clear gloss data** | Maintenance: `Clear this book's gloss data` (the book's glosses disappear until you translate again; the shared gloss cache is kept for other books) / `Clear all gloss data` (deletes every translated gloss, all books) / **`Backfill part of speech from the local dictionary`** (offline). |
-| **About** | The **version / author / Xiaohongshu ID** rows look like ordinary menu entries but each does something when tapped: version shows what that release changed, author shows the project URL, Xiaohongshu ID tells you where to leave the author a note. Then `Check for updates` (below), `Reinstall offline dictionary` (below), and the daily auto-check toggle. |
+| **About** | The **version / author / Xiaohongshu ID** rows look like ordinary menu entries but each does something when tapped: version shows what that release changed, author shows the project URL, Xiaohongshu ID tells you where to leave the author a note. Then `Check for updates` (below) and `Reinstall offline dictionary` (below) — the plugin only goes online when you tap *Check for updates*. |
 
 ### Updating the plugin
 
@@ -180,8 +180,9 @@ Top level has nine entries; every option lives inside one of them:
    `wordgloss.koplugin.backup` back is a complete restore.
 5. Asks whether to restart KOReader (until you do, the old version keeps running).
 
-"Check once a day" is off by default. When enabled it asks once per day in the background and
-**only shows a reminder** — it never downloads on its own, so reading is never interrupted.
+Updates are **manual only**: the plugin never phones home while you open a book or turn a page.
+It asks GitHub once when you tap *Check for updates*, and even then it only offers the new version —
+installing is your call.
 
 ### When the offline dictionary is gone
 
@@ -364,6 +365,12 @@ node runlua.js <tests/wordgloss> <tests/wordgloss>/dump_menu.lua
 `make_stubs.py`); the test scripts add them to `package.path` themselves.
 
 ## Changelog
+
+- **1.8.16** — **removed the *Check once a day* toggle** from *About*. Updates are now strictly
+  manual: nothing goes online unless you tap *Check for updates*, and the scheduled check that ran
+  when a book was opened is gone too (so a previously ticked toggle can no longer cause background
+  requests). *About* drops from six entries to five: version / author / Xiaohongshu ID / check for
+  updates / reinstall offline dictionary.
 
 - **1.8.15** — **new "Test configuration" under *Online translation settings*.** Fires two
   real requests with the current engine (one gloss batch, one sentence) and reports timings,

@@ -399,13 +399,20 @@ function Updater:last_checked_at()
     return tonumber(self:state().checked_at) or 0
 end
 
+--[[--
+自动检查的开关与时间闸门。
+
+v1.8.16 起「关于」菜单里已经没有这个开关，插件也不会自己在后台联网（更新一律
+手动点「检查更新」）；这几个方法保留是为了兼容旧设置里已有的 auto_check 状态，
+以及测试里对时间闸门的断言，不再有生产调用方。
+]]
 function Updater:should_auto_check()
     if self:get_auto_check() ~= true then return false end
     if self:has_update() then return false end           -- 已经在提醒了就别重复问
     return (self:_time() - self:last_checked_at()) >= Updater.CHECK_INTERVAL
 end
 
--- 菜单里的开关：每天自动检查一次（默认关，插件不自己联网）。
+-- 旧「每天自动检查一次」开关的状态读写（菜单已移除，见上面说明）。
 function Updater:get_auto_check()
     return self:state().auto_check == true
 end
